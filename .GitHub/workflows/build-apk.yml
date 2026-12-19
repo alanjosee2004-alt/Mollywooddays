@@ -33,20 +33,18 @@ jobs:
       - name: Install icon tool
         run: pip install pillow
 
-      - name: Prepare game
+      - name: Prepare game files
         run: |
           mkdir -p www
           cp index.html www/index.html
-          npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install
 
       - name: Create Android app
         run: |
-          npx cap init "Mollywood Days" com.moonlax.mollywooddays --web-dir=www
           npx cap add android
           npx cap sync android
 
-      - name: Set app icon
+      - name: Set app icon from icon.png
         run: |
           if [ -f icon.png ]; then
             python3 << 'PY'
@@ -70,10 +68,10 @@ jobs:
               img.save(f"{path}/ic_launcher_round.png")
               img.save(f"{path}/ic_launcher_foreground.png")
 
-          print("Icon updated")
+          print("App icon updated successfully")
           PY
           else
-            echo "No icon.png found"
+            echo "icon.png not found, using default icon"
           fi
 
       - name: Build APK
