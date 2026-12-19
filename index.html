@@ -18,6 +18,7 @@ input,select,textarea{width:100%;padding:13px;border:2px solid #211407;font-size
 textarea{height:110px}
 button{width:100%;padding:15px;margin-top:14px;border:3px solid #211407;background:#d9a514;font-size:17px;font-weight:900;box-shadow:0 6px 0 #211407;text-transform:uppercase}
 .red{background:#b51d10;color:#fff}.white{background:#fff}.dark{background:#211407;color:#ffd84d}
+.blue{background:#1565c0;color:#fff}
 button:disabled{opacity:.35}
 .row{display:flex;gap:10px}.row>*{flex:1}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -55,6 +56,8 @@ button:disabled{opacity:.35}
 .loader i{display:block;height:100%;width:0;background:linear-gradient(90deg,#19c8ff,#8b5cf6);animation:loadBar 2.3s forwards}
 @keyframes splashZoom{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes loadBar{to{width:100%}}
+#mdToast{position:fixed;left:50%;bottom:85px;transform:translateX(-50%);background:#000;color:#fff;padding:11px 18px;border-radius:22px;font:14px Arial;opacity:0;pointer-events:none;transition:.25s;z-index:1000000;white-space:nowrap}
+#mdToast.show{opacity:1}
 </style>
 </head>
 <body>
@@ -108,6 +111,7 @@ setTimeout(function(){
   <label style="text-align:left">Headquarters</label>
   <select id="hq"><option>Kochi</option><option>Thiruvananthapuram</option><option>Kozhikode</option><option>Thrissur</option><option>Kottayam</option><option>Kannur</option></select>
   <button type="button" class="red" onclick="startCompany()">🏢 Start Company</button>
+  <button type="button" class="white" onclick="mdLoadGame()">📂 Load Game</button>
  </div>
 </div>
 
@@ -127,6 +131,7 @@ setTimeout(function(){
   <div class="stat"><small>🎟️ Total Collection</small><b id="homeCollection">₹0</b></div>
  </div>
  <button type="button" class="red" onclick="newMovie()">🎥 New Movie</button>
+ <button type="button" class="blue" onclick="mdSaveGame(true)">💾 Save Game</button>
  <div class="grid">
   <button type="button" class="white" onclick="togglePanel('companyPanel')">🏢 Company Details</button>
   <button type="button" class="white" onclick="togglePanel('budgetPanel')">🧾 Budget</button>
@@ -136,7 +141,8 @@ setTimeout(function(){
  <div class="card hidden" id="companyPanel"><h2>🏢 Company Details</h2><div id="companyDetails"></div></div>
  <div class="card hidden" id="budgetPanel"><h2>🧾 Budget Ledger</h2><div id="budgetDetails"></div></div>
  <div class="card hidden" id="moviesPanel"><h2>🏆 My Movies</h2><div id="history">No movies yet.</div></div>
- <button type="button" class="dark" onclick="if(confirm('Restart game?'))location.reload()">↻ Restart Game</button>
+ <button type="button" class="white" onclick="mdDeleteSave()">🗑️ Delete Save</button>
+ <button type="button" class="dark" onclick="restartGame()">↻ Restart Game</button>
 </div>
 
 <div id="movieScreen" class="screen">
@@ -252,11 +258,14 @@ setTimeout(function(){
  <button type="button" id="nextBtn" class="red" onclick="nextPage()">Next ➡</button>
 </div></div>
 
+<div id="mdToast"></div>
+
 <script>
 var money=1000,fame=0,movieCount=0,company="",producer="",hq="Kochi";
 var currentDate=new Date(2026,0,1);
 var totalSpent=0,totalCollection=0,totalProfit=0,totalLoan=0,lastMovie=null,bestMovie=null;
 var clash=[],currentPage=0,pages=[];
+var SAVE_KEY="mollywoodDaysSavePerfectV1";
 
 var actorsList=["Mohanlal","Mammootty","Prithviraj Sukumaran","Fahadh Faasil","Dulquer Salmaan","Tovino Thomas","Naslen","Asif Ali","Biju Menon","Nivin Pauly","Unni Mukundan","Manju Warrier","Nazriya Nazim","Mamitha Baiju","Kalyani Priyadarshan","Soubin Shahir","Basil Joseph","Jayasurya","Kunchacko Boban","Suraj Venjaramoodu"];
 var directors=["Jeethu Joseph","Lijo Jose Pellissery","Dileesh Pothan","Girish A. D.","Basil Joseph","Midhun Manuel Thomas","Khalid Rahman","Chidambaram","Jithu Madhavan","Mahesh Narayanan","Amal Neerad","Vineeth Sreenivasan","Aashiq Abu","Shaji Kailas","Priyadarshan","Sathyan Anthikad"];
@@ -349,6 +358,62 @@ function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x;}
 function scale(){return money>5000?42:money>2000?26:16;}
 function line(a,b){return '<div class="line"><span>'+a+'</span><b>'+b+'</b></div>';}
 function stat(a,b){return '<div class="stat"><small>'+a+"</small><b>"+b+"</b></div>";}
+function toast(msg){
+ var t=el("mdToast");
+ t.textContent=msg;
+ t.classList.add("show");
+ clearTimeout(t._timer);
+ t._timer=setTimeout(function(){t.classList.remove("show");},2000);
+}
+
+function mdSaveGame(show){
+ if(!company)return;
+ var data={
+  money:money,fame:fame,movieCount:movieCount,company:company,producer:producer,hq:hq,
+  currentDate:currentDate.toISOString(),totalSpent:totalSpent,totalCollection:totalCollection,
+  totalProfit:totalProfit,totalLoan:totalLoan,lastMovie:lastMovie,bestMovie:bestMovie,
+  historyHTML:el("history").innerHTML,
+  companyNameInput:el("companyName").value,
+  producerNameInput:el("producerName").value,
+  hqInput:el("hq").value,
+  savedAt:Date.now()
+ };
+ localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+ if(show)toast("✅ Progress + movies saved");
+}
+function mdLoadGame(){
+ var raw=localStorage.getItem(SAVE_KEY);
+ if(!raw){toast("No saved progress found");return;}
+ try{
+  var d=JSON.parse(raw);
+  money=d.money;fame=d.fame;movieCount=d.movieCount;
+  company=d.company;producer=d.producer;hq=d.hq;
+  currentDate=new Date(d.currentDate);
+  totalSpent=d.totalSpent;totalCollection=d.totalCollection;
+  totalProfit=d.totalProfit;totalLoan=d.totalLoan;
+  lastMovie=d.lastMovie;bestMovie=d.bestMovie;
+  el("history").innerHTML=d.historyHTML||"No movies yet.";
+  el("companyName").value=d.companyNameInput||company;
+  el("producerName").value=d.producerNameInput||producer;
+  el("hq").value=d.hqInput||hq;
+  el("companyPanel").classList.add("hidden");
+  el("budgetPanel").classList.add("hidden");
+  el("moviesPanel").classList.remove("hidden");
+  updateHome();
+  showScreen("homeScreen");
+  toast("✅ Progress + movies loaded");
+ }catch(e){toast("❌ Load failed");}
+}
+function mdDeleteSave(){
+ if(!confirm("Delete saved progress?"))return;
+ localStorage.removeItem(SAVE_KEY);
+ toast("🗑️ Save deleted");
+}
+function restartGame(){
+ if(!confirm("Restart game? Saved progress will be deleted."))return;
+ localStorage.removeItem(SAVE_KEY);
+ location.reload();
+}
 
 function randomCompany(){
  el("companyName").value=rand(["Moonlax","Kairali","Malabar","Backwater","Monsoon","Tharavad","Kathakali","Chenda","Dream","Royal"])+" "+rand(["Films","Productions","Movies","Entertainments","Studios"]);
@@ -366,12 +431,19 @@ function showScreen(id){
  window.scrollTo(0,0);
 }
 function startCompany(){
+ if(localStorage.getItem(SAVE_KEY)&&!confirm("Saved game found. Start new company and overwrite save?"))return;
  company=el("companyName").value.trim()||"Moonlax Films";
  producer=el("producerName").value.trim()||"Producer";
  hq=el("hq").value;
+ money=1000;fame=0;movieCount=0;
+ currentDate=new Date(2026,0,1);
+ totalSpent=0;totalCollection=0;totalProfit=0;totalLoan=0;
+ lastMovie=null;bestMovie=null;
+ el("history").innerHTML="No movies yet.";
  goHome();
+ mdSaveGame(false);
 }
-function goHome(){updateHome();showScreen("homeScreen");}
+function goHome(){updateHome();showScreen("homeScreen");mdSaveGame(false);}
 function confirmGoHome(){if(confirm("Go to Home Menu?"))goHome();}
 function togglePanel(id){
  var ids=["companyPanel","budgetPanel","moviesPanel"],i;
@@ -406,7 +478,7 @@ function updateHome(){
 }
 function takeLoan(){
  if(confirm("Take ₹5 Crore loan? Fame -5")){
-  money+=500;totalLoan+=500;fame=Math.max(0,fame-5);updateHome();
+  money+=500;totalLoan+=500;fame=Math.max(0,fame-5);updateHome();mdSaveGame(false);
   alert("Loan approved. Balance: "+fmt(money));
  }
 }
@@ -723,6 +795,8 @@ function releaseMovie(){
   el("history").innerHTML;
 
  updateAll();
+ updateHome();
+ mdSaveGame(false);
  window.scrollTo(0,0);
 }
 
@@ -739,6 +813,14 @@ el("plot").value=rand(plots);
 makeClash();
 updateAll();
 showScreen("startScreen");
+
+setInterval(function(){
+ if(company&&!el("startScreen").classList.contains("active"))mdSaveGame(false);
+},5000);
+document.addEventListener("visibilitychange",function(){
+ if(document.hidden)mdSaveGame(false);
+});
+window.addEventListener("beforeunload",function(){mdSaveGame(false);});
 </script>
 </body>
 </html>
