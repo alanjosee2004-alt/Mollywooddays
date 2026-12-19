@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mollywood Days</title>
+<style>
+body{margin:0;padding:14px 14px 105px;background:#ecd9a8;color:#211407;font-family:Arial}
+.wrap{max-width:760px;margin:auto}
+.screen{display:none}.screen.active{display:block}
+.head{background:#7a120b;color:#ffd84d;text-align:center;padding:24px 10px;border:4px solid #211407}
+.head h1{margin:0;font-size:38px;font-style:italic;text-transform:uppercase}
+.head p{color:#fff;font-weight:bold;letter-spacing:2px;font-size:12px}
+.card{background:#fffaf0;border:3px solid #211407;padding:16px;margin:14px 0;box-shadow:6px 6px 0 rgba(0,0,0,.25)}
+.page{display:none}.page.active{display:block}
+label{display:block;font-weight:bold;margin:13px 0 5px;color:#7a120b;text-transform:uppercase;font-size:12px}
+input,select,textarea{width:100%;padding:13px;border:2px solid #211407;font-size:16px;font-weight:bold;box-sizing:border-box;background:#fff}
+textarea{height:110px}
+button{width:100%;padding:15px;margin-top:14px;border:3px solid #211407;background:#d9a514;font-size:17px;font-weight:900;box-shadow:0 6px 0 #211407;text-transform:uppercase}
+.red{background:#b51d10;color:#fff}.white{background:#fff}.dark{background:#211407;color:#ffd84d}
+button:disabled{opacity:.35}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.box{background:#fff;border:2px solid #211407;padding:12px;box-shadow:4px 4px 0 rgba(0,0,0,.2)}
+.box p{font-size:13px;line-height:1.5;color:#555}
+.stats{display:grid;grid-template-columns:1fr 1fr;border:2px solid #211407;background:#fff;margin-top:12px}
+.stat{padding:11px;border-bottom:1px dashed #999;border-right:1px dashed #999}
+.stat small{display:block;color:#b51d10;font-weight:bold;text-transform:uppercase;font-size:10px}
+.stat b{font-size:18px}
+.line{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px dashed #999;font-size:14px}
+.line b{text-align:right}
+.badge{display:inline-block;background:#211407;color:#ffd84d;padding:5px 9px;margin:3px;font-size:12px;font-weight:bold}
+.cert{display:inline-block;background:#ffd84d;border:3px solid #211407;padding:4px 10px;font-weight:900}
+.good{color:green}.bad{color:#b51d10}.gold{color:#9a6a00}
+#result{display:none;text-align:center}
+#verdict{display:inline-block;font-size:34px;font-weight:900;border:5px solid currentColor;padding:8px 16px;transform:rotate(-3deg);margin:14px 0}
+.check{display:flex;gap:10px;align-items:center;background:#fff;border:2px solid #211407;padding:11px;margin:8px 0;font-weight:bold}
+.check input{width:auto;transform:scale(1.4)}
+.hidden{display:none}
+#progressWrap{background:#211407;color:#ffd84d;border:3px solid #211407;padding:12px;margin:14px 0;text-align:center;font-weight:900}
+.progress{height:14px;background:#fff;border:2px solid #ffd84d;margin-top:8px;overflow:hidden}
+.progress i{display:block;height:100%;width:14%;background:repeating-linear-gradient(45deg,#b51d10 0 12px,#d9a514 12px 24px)}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.dot{width:32px;height:32px;border:2px solid #ffd84d;background:#3a2812;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer}
+.dot.active{background:#ffd84d;color:#211407}.dot.done{background:#b51d10}
+#navBar{position:fixed;left:0;right:0;bottom:0;background:#17100a;border-top:4px dashed #ffd84d;padding:10px;display:none;z-index:50}
+#navInner{max-width:760px;margin:auto;display:flex;gap:10px}
+#navInner button{margin-top:0}
+#homeBtn{flex:.7}#prevBtn{flex:1}#nextBtn{flex:1.3}
+#splashScreen{position:fixed;inset:0;background:radial-gradient(circle at 50% 35%,#12305e 0,#050914 55%,#02040a 100%);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;transition:opacity .6s;padding:20px;box-sizing:border-box}
+#splashScreen svg{width:min(88vw,460px);height:auto;animation:splashZoom 2.2s ease}
+#splashScreen p{font-weight:bold;letter-spacing:4px;color:#9be7ff;margin-top:14px}
+.loader{width:190px;height:8px;background:#16233f;border-radius:20px;overflow:hidden;margin-top:16px}
+.loader i{display:block;height:100%;width:0;background:linear-gradient(90deg,#19c8ff,#8b5cf6);animation:loadBar 2.3s forwards}
+@keyframes splashZoom{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes loadBar{to{width:100%}}
+</style>
+</head>
+<body>
+
+<div id="splashScreen">
+ <svg viewBox="0 0 520 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Moonlax Studios">
+  <defs>
+   <linearGradient id="moonGrad" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#7df3ff"/><stop offset=".55" stop-color="#1da9ff"/><stop offset="1" stop-color="#8b5cf6"/>
+   </linearGradient>
+   <linearGradient id="textGrad" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#aee9ff"/><stop offset="1" stop-color="#c4b5fd"/>
+   </linearGradient>
+  </defs>
+  <circle cx="92" cy="58" r="3" fill="#fff"/><circle cx="430" cy="48" r="3" fill="#fff"/>
+  <circle cx="468" cy="118" r="2.5" fill="#9be7ff"/><circle cx="58" cy="140" r="2.5" fill="#9be7ff"/>
+  <path d="M330 42a104 104 0 1 0 74 172A124 124 0 0 1 330 42z" fill="url(#moonGrad)"/>
+  <circle cx="260" cy="132" r="58" fill="#07152e" stroke="#7df3ff" stroke-width="5"/>
+  <path d="M242 102l54 30-54 30z" fill="#ffffff"/>
+  <path d="M150 238c70 24 150 24 220 0" fill="none" stroke="#19c8ff" stroke-width="5" stroke-linecap="round"/>
+  <text x="260" y="292" text-anchor="middle" font-family="Arial, sans-serif" font-size="52" font-weight="900" letter-spacing="3" fill="url(#textGrad)">MOONLAX</text>
+  <text x="260" y="332" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="14" fill="#ffffff">STUDIOS</text>
+ </svg>
+ <p>LOADING...</p>
+ <div class="loader"><i></i></div>
+</div>
+<script>
+setTimeout(function(){
+ var splash=document.getElementById("splashScreen");
+ if(splash){
+  splash.style.opacity="0";
+  setTimeout(function(){splash.style.display="none";},650);
+ }
+},2500);
+</script>
+
+<div class="wrap">
+
+<div id="startScreen" class="screen active">
+ <div class="head"><h1>Mollywood Days</h1><p>BOX OFFICE SIMULATOR • 2026</p></div>
+ <div class="card" style="text-align:center">
+  <div style="font-size:70px">🏢🎬</div>
+  <h2>START YOUR PRODUCTION COMPANY</h2>
+  <p>Opening Date: <b>1 Jan 2026</b><br>Opening Balance: <b class="gold">₹10 Crore</b></p>
+  <label style="text-align:left">Company Name</label>
+  <div class="row"><input id="companyName" value="Moonlax Films">
+  <button type="button" class="white" style="margin-top:0" onclick="randomCompany()">🎲</button></div>
+  <label style="text-align:left">Producer Name</label>
+  <div class="row"><input id="producerName" value="Arjun Menon">
+  <button type="button" class="white" style="margin-top:0" onclick="randomProducer()">🎲</button></div>
+  <label style="text-align:left">Headquarters</label>
+  <select id="hq"><option>Kochi</option><option>Thiruvananthapuram</option><option>Kozhikode</option><option>Thrissur</option><option>Kottayam</option><option>Kannur</option></select>
+  <button type="button" class="red" onclick="startCompany()">🏢 Start Company</button>
+ </div>
+</div>
+
+<div id="homeScreen" class="screen">
+ <div class="head"><h1 id="homeTitle">Company</h1><p>PRODUCER HOME MENU</p></div>
+ <div class="card" style="text-align:center">
+  <div style="font-size:55px">🎬</div>
+  <h2 id="homeCompany">Company</h2>
+  <p id="homeProducer"></p><p id="homeLast"></p>
+ </div>
+ <div class="stats">
+  <div class="stat"><small>💰 Budget</small><b id="homeMoney">₹10 Cr</b></div>
+  <div class="stat"><small>📅 Date</small><b id="homeDate">1 Jan 2026</b></div>
+  <div class="stat"><small>🎞️ Movies</small><b id="homeMovies">0</b></div>
+  <div class="stat"><small>⭐ Fame</small><b id="homeFame">0</b></div>
+  <div class="stat"><small>📈 Total Profit</small><b id="homeProfit">₹0</b></div>
+  <div class="stat"><small>🎟️ Total Collection</small><b id="homeCollection">₹0</b></div>
+ </div>
+ <button type="button" class="red" onclick="newMovie()">🎥 New Movie</button>
+ <div class="grid">
+  <button type="button" class="white" onclick="togglePanel('companyPanel')">🏢 Company Details</button>
+  <button type="button" class="white" onclick="togglePanel('budgetPanel')">🧾 Budget</button>
+  <button type="button" class="white" onclick="togglePanel('moviesPanel')">🏆 My Movies</button>
+  <button type="button" class="white" onclick="takeLoan()">🏦 Take Loan ₹5 Cr</button>
+ </div>
+ <div class="card hidden" id="companyPanel"><h2>🏢 Company Details</h2><div id="companyDetails"></div></div>
+ <div class="card hidden" id="budgetPanel"><h2>🧾 Budget Ledger</h2><div id="budgetDetails"></div></div>
+ <div class="card hidden" id="moviesPanel"><h2>🏆 My Movies</h2><div id="history">No movies yet.</div></div>
+ <button type="button" class="dark" onclick="if(confirm('Restart game?'))location.reload()">↻ Restart Game</button>
+</div>
+
+<div id="movieScreen" class="screen">
+ <div class="head"><h1 id="movieHead">New Movie</h1><p>PRODUCTION DIARY</p></div>
+ <div class="stats">
+  <div class="stat"><small>💰 Money</small><b id="money">₹10 Cr</b></div>
+  <div class="stat"><small>📅 Date</small><b id="dateLabel">1 Jan 2026</b></div>
+ </div>
+ <div id="progressWrap">
+  <div id="stepText">Step 1 of 7</div>
+  <div class="progress"><i id="progressBar"></i></div>
+  <div class="dots" id="dots"></div>
+ </div>
+
+ <div class="card page active" data-title="Title, Genres and Plot">
+  <h2>🎞️ 1. Title, Genres & Plot</h2>
+  <label>Movie Title (2026)</label>
+  <div class="row"><input id="title"><button type="button" class="white" style="margin-top:0" onclick="randomTitle()">🎲</button></div>
+  <label>Main Genre</label><select id="mainGenre" onchange="updateAll()"></select>
+  <label>Sub Genre 1</label><select id="subGenre1" onchange="updateAll()"></select>
+  <label>Sub Genre 2</label><select id="subGenre2" onchange="updateAll()"></select>
+  <div id="genreInfo" style="margin-top:10px"></div>
+  <label>Certificate</label>
+  <select id="cert" onchange="updateAll()">
+   <option value="U">🟢 U - Family</option>
+   <option value="UA13" selected>🟡 UA 13+</option>
+   <option value="UA16">🟠 UA 16+</option>
+   <option value="A">🔴 A - Adults Only</option>
+  </select>
+  <label>Plot</label><textarea id="plot" oninput="updateAll()"></textarea>
+  <p id="plotInfo"></p>
+  <button type="button" class="white" onclick="randomPlot()">🎲 Random Plot</button>
+ </div>
+
+ <div class="card page" data-title="Writer, Director and Camera">
+  <h2>🎬 2. Team</h2>
+  <label>Writer</label><select id="writer" onchange="updateAll()"></select>
+  <label>Director</label><select id="director" onchange="updateAll()"></select>
+  <label>Cinematographer</label><select id="camera" onchange="updateAll()"></select>
+  <button type="button" class="white" onclick="fillTeam();updateAll()">🔄 Shuffle Team</button>
+ </div>
+
+ <div class="card page" data-title="Actors">
+  <h2>⭐ 3. Actors (Select 3-5)</h2>
+  <p id="actorInfo"></p><div id="actors"></div>
+  <button type="button" class="white" onclick="fillActors()">🔄 New Actors</button>
+ </div>
+
+ <div class="card page" data-title="Location and Shooting">
+  <h2>📍 4. Location & Shooting</h2>
+  <label>Location</label><select id="location" onchange="updateAll()"></select>
+  <label>Pre-Production Days</label>
+  <select id="preDays" onchange="updateAll()">
+   <option value="15">⚡ 15 Days - Fast</option>
+   <option value="30" selected>📝 30 Days - Normal</option>
+   <option value="45">👑 45 Days - Perfect</option>
+  </select>
+  <label>Shooting Days</label>
+  <select id="shootDays" onchange="updateAll()">
+   <option value="45">🎥 45 Days</option>
+   <option value="60" selected>🎬 60 Days</option>
+   <option value="90">🏆 90 Days</option>
+  </select>
+  <p id="scheduleInfo"></p>
+ </div>
+
+ <div class="card page" data-title="Production and Advertising">
+  <h2>🏗️ 5. Production & Advertising</h2>
+  <label>Production Scale</label>
+  <select id="prodScale" onchange="updateAll()">
+   <option value="0.35">🏠 Low Budget</option>
+   <option value="0.7" selected>🎬 Medium</option>
+   <option value="1.25">🔥 Big Production</option>
+   <option value="2.1">👑 Pan-India</option>
+   <option value="3.4">🚀 Mega Budget</option>
+  </select>
+  <label>Advertising</label><div id="ads"></div><p id="adInfo"></p>
+ </div>
+
+ <div class="card page" data-title="Release Window and Clash">
+  <h2>🗓️ 6. Release Window & Clash</h2>
+  <label>Release Window</label>
+  <select id="releaseWindow" onchange="makeClash();updateAll()"></select>
+  <p id="releaseInfo"></p>
+  <h3>⚔️ Clash Movies</h3><div id="clashList"></div>
+  <button type="button" class="white" onclick="makeClash();updateAll()">🔄 Change Clash</button>
+ </div>
+
+ <div class="card page" data-title="Budget Ledger">
+  <h2>🧾 7. Budget Ledger</h2>
+  <div id="summary"></div>
+  <p id="warn" class="bad" style="font-weight:bold;text-align:center"></p>
+ </div>
+
+ <div class="card" id="result">
+  <div id="poster" style="font-size:75px">🎬</div>
+  <h2 id="resultTitle"></h2><p id="review"></p>
+  <div id="resultGenres"></div>
+  <p><span class="cert" id="resultCert"></span></p>
+  <div id="verdict">HIT</div>
+  <div class="stats" id="resultStats"></div>
+  <h3 style="text-align:left">⚔️ Clash Result</h3>
+  <div id="clashResult"></div>
+  <button type="button" class="red" onclick="goHome()">🏠 Home Menu</button>
+  <button type="button" onclick="newMovie()">🎥 Next Movie</button>
+ </div>
+</div>
+</div>
+
+<div id="navBar"><div id="navInner">
+ <button type="button" id="homeBtn" class="white" onclick="confirmGoHome()">🏠 Home</button>
+ <button type="button" id="prevBtn" class="white" onclick="prevPage()">⬅ Previous</button>
+ <button type="button" id="nextBtn" class="red" onclick="nextPage()">Next ➡</button>
+</div></div>
+
+<script>
+var money=1000,fame=0,movieCount=0,company="",producer="",hq="Kochi";
+var currentDate=new Date(2026,0,1);
+var totalSpent=0,totalCollection=0,totalProfit=0,totalLoan=0,lastMovie=null,bestMovie=null;
+var clash=[],currentPage=0,pages=[];
+
+var actorsList=["Mohanlal","Mammootty","Prithviraj Sukumaran","Fahadh Faasil","Dulquer Salmaan","Tovino Thomas","Naslen","Asif Ali","Biju Menon","Nivin Pauly","Unni Mukundan","Manju Warrier","Nazriya Nazim","Mamitha Baiju","Kalyani Priyadarshan","Soubin Shahir","Basil Joseph","Jayasurya","Kunchacko Boban","Suraj Venjaramoodu"];
+var directors=["Jeethu Joseph","Lijo Jose Pellissery","Dileesh Pothan","Girish A. D.","Basil Joseph","Midhun Manuel Thomas","Khalid Rahman","Chidambaram","Jithu Madhavan","Mahesh Narayanan","Amal Neerad","Vineeth Sreenivasan","Aashiq Abu","Shaji Kailas","Priyadarshan","Sathyan Anthikad"];
+var writers=["Murali Gopy","Syam Pushkaran","Sachy","Bobby-Sanjay","Midhun Manuel Thomas","Jeethu Joseph","Vineeth Sreenivasan","Girish A. D.","Deepu Pradeep","Sharfu","Suhas","Abhilash Pillai","Sreenivasan","Ranjith","Shahi Kabir"];
+var cameras=["Shyju Khalid","Girish Gangadharan","Nimish Ravi","Jomon T. John","Sujith Sarang","Sameer Thahir","Vishnu Sarma","Satheesh Kurup","Shehnad Jalal","Shaji Kumar"];
+var movies2026=["Pennu Case","Baby Girl","Prakambanam","Aashaan","ICU","Sambhavam Adhyayam Onnu","Aadu 3","Vaazha II","Patriot","Drishyam 3","Bethlehem Kudumba Unit","Chatha Pacha","Khalifa","I'm Game","Karate Chandran","Immortal","Law and Order","Mayan: Chapter 1","Many Many Happy Returns","Sidhu","Athimanoharam","Hail Mary","Cosmic Samson","Disco","Ruby","Band of Brothers","Pinnale","Porattam","Smart Boys","Silk Road","Safari","Half","Ram","Anali","Antichrist","Pani 2","Thaaram","Chiri","Zera","Lipstick","Toxic"];
+var genres={
+ mass:{name:"Mass Action",icon:"🔥",base:1.25,prod:1.25},
+ comedy:{name:"Comedy",icon:"😂",base:1.05,prod:.8},
+ thriller:{name:"Thriller",icon:"🕵️",base:1.1,prod:.9},
+ romance:{name:"Romance",icon:"❤️",base:.95,prod:.85},
+ family:{name:"Family Drama",icon:"👨‍👩‍👧",base:.95,prod:.75},
+ horror:{name:"Horror",icon:"👻",base:1,prod:.9},
+ fantasy:{name:"Fantasy / Period",icon:"🐉",base:1.35,prod:1.9},
+ scifi:{name:"Sci-Fi",icon:"🚀",base:1.3,prod:2.2},
+ postapocalyptic:{name:"Post-Apocalyptic",icon:"☣️",base:1.32,prod:2.35},
+ crime:{name:"Crime / Gangster",icon:"🔫",base:1.15,prod:1.05},
+ sports:{name:"Sports",icon:"⚽",base:1.05,prod:1.1},
+ survival:{name:"Survival",icon:"🌊",base:1.08,prod:1.15},
+ musical:{name:"Musical",icon:"🎵",base:1.02,prod:1.15},
+ kids:{name:"Children's Movie",icon:"🧒",base:.92,prod:.85},
+ superhero:{name:"Superhero",icon:"🦸",base:1.35,prod:2.4}
+};
+var locations=[
+ {name:"Fort Kochi",icon:"⚓",cost:64,bonus:8,best:["romance","crime","comedy"]},
+ {name:"Alleppey Backwaters",icon:"🛶",cost:96,bonus:11,best:["romance","family","survival","postapocalyptic"]},
+ {name:"Munnar",icon:"🍃",cost:128,bonus:12,best:["romance","fantasy","horror"]},
+ {name:"Wayanad",icon:"🌲",cost:112,bonus:11,best:["survival","horror","postapocalyptic"]},
+ {name:"Athirappilly",icon:"💦",cost:144,bonus:13,best:["fantasy","mass","romance"]},
+ {name:"Kozhikode Beach",icon:"🌊",cost:64,bonus:8,best:["comedy","family","sports"]},
+ {name:"Palakkad Village",icon:"🌾",cost:48,bonus:8,best:["family","comedy","postapocalyptic"]},
+ {name:"Kannur Theyyam Village",icon:"🔥",cost:96,bonus:12,best:["horror","fantasy","mass"]},
+ {name:"Bekal Fort",icon:"🏰",cost:112,bonus:11,best:["fantasy","mass","postapocalyptic"]},
+ {name:"Studio Floor Kochi",icon:"🎥",cost:160,bonus:10,best:["scifi","superhero","fantasy","postapocalyptic"]},
+ {name:"Abandoned Factory Eloor",icon:"🏭",cost:80,bonus:13,best:["postapocalyptic","scifi","crime","horror"]},
+ {name:"Silent Valley Forest",icon:"🌿",cost:112,bonus:12,best:["postapocalyptic","survival","fantasy"]}
+];
+var adList=[
+ {id:"poster",name:"🖼️ Wall Posters",cost:16,buzz:5},
+ {id:"cutout",name:"🎭 Theatre Cutout",cost:32,buzz:7},
+ {id:"interview",name:"🎤 Actor Interview",cost:16,buzz:6},
+ {id:"audio",name:"🎵 Audio Launch",cost:64,buzz:11},
+ {id:"trailer",name:"🎞️ Trailer Launch",cost:48,buzz:10},
+ {id:"reels",name:"📱 Reels / Social Media",cost:32,buzz:12},
+ {id:"tv",name:"📺 TV Ads",cost:96,buzz:13},
+ {id:"college",name:"🎓 College Promotion",cost:48,buzz:9},
+ {id:"roadshow",name:"🚗 Road Show",cost:80,buzz:11},
+ {id:"controversy",name:"🔥 Controversy Marketing",cost:16,buzz:16}
+];
+var windows=[
+ {id:"normal",name:"🎞️ Normal Friday",month:-1,day:1,bonus:0},
+ {id:"newyear",name:"🎉 New Year",month:0,day:1,bonus:16},
+ {id:"pongal",name:"🌾 Pongal",month:0,day:14,bonus:14},
+ {id:"republic",name:"🇮🇳 Republic Day",month:0,day:26,bonus:12},
+ {id:"valentine",name:"❤️ Valentine Week",month:1,day:14,bonus:15,best:["romance","musical","comedy"]},
+ {id:"eid",name:"🌙 Eid / Ramzan",month:2,day:20,bonus:20,best:["mass","family","comedy"]},
+ {id:"easter",name:"🐣 Easter",month:3,day:5,bonus:16,best:["family","comedy"]},
+ {id:"vishu",name:"🌼 Vishu",month:3,day:14,bonus:24,best:["mass","family","comedy","fantasy"]},
+ {id:"summer1",name:"☀️ Summer Vacation Start",month:3,day:20,bonus:36,best:["kids","comedy","fantasy","family","postapocalyptic"]},
+ {id:"mayday",name:"✊ May Day",month:4,day:1,bonus:14},
+ {id:"summer2",name:"🏖️ Summer Vacation Peak",month:4,day:10,bonus:40,best:["kids","comedy","fantasy","family","superhero","postapocalyptic"]},
+ {id:"bakrid",name:"🐐 Bakrid",month:4,day:27,bonus:19,best:["mass","family","comedy"]},
+ {id:"independence",name:"🇮🇳 Independence Day",month:7,day:15,bonus:16,best:["mass","postapocalyptic"]},
+ {id:"onam",name:"🌸 Onam",month:7,day:26,bonus:28,best:["mass","family","comedy","fantasy"]},
+ {id:"pooja",name:"🪔 Pooja Holidays",month:9,day:18,bonus:18,best:["horror","family","kids"]},
+ {id:"diwali",name:"✨ Diwali",month:10,day:8,bonus:19,best:["mass","fantasy","scifi","postapocalyptic"]},
+ {id:"christmas",name:"🎄 Christmas",month:11,day:25,bonus:26,best:["mass","comedy","family","fantasy"]},
+ {id:"yearend",name:"🎆 Christmas-New Year Week",month:11,day:28,bonus:24,best:["comedy","romance","mass","family"]}
+];
+var plots=[
+ "A fisherman from Alleppey finds a secret treasure map, but a gang from Kochi is chasing him. His sister helps him escape through backwaters during monsoon. Final climax has a boat chase and emotional family twist.",
+ "After a virus destroys Kerala cities, a small group survives in Wayanad forest. They search for clean water and medicine, but a gang controls the last dam. Post-apocalyptic survival climax.",
+ "Two brothers run a small hotel in Kozhikode. A food vlogger makes them viral, then a big hotel mafia tries to destroy them. Comedy, family emotion and mass climax.",
+ "A Theyyam artist in Kannur sees a spirit during festival night. Whole village thinks he is mad, but a police officer finds a murder mystery connected to the ritual."
+];
+
+function el(id){return document.getElementById(id);}
+function rand(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){return a.slice().sort(function(){return Math.random()-.5;});}
+function fmt(n){
+ n=Math.round(n);
+ if(Math.abs(n)>=100)return "₹"+(n/100).toFixed(n%100===0?0:2).replace(".00","")+" Cr";
+ return "₹"+n+" L";
+}
+function fmtDate(d){
+ var m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+ return d.getDate()+" "+m[d.getMonth()]+" "+d.getFullYear();
+}
+function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x;}
+function scale(){return money>5000?42:money>2000?26:16;}
+function line(a,b){return '<div class="line"><span>'+a+'</span><b>'+b+'</b></div>';}
+function stat(a,b){return '<div class="stat"><small>'+a+"</small><b>"+b+"</b></div>";}
+
+function randomCompany(){
+ el("companyName").value=rand(["Moonlax","Kairali","Malabar","Backwater","Monsoon","Tharavad","Kathakali","Chenda","Dream","Royal"])+" "+rand(["Films","Productions","Movies","Entertainments","Studios"]);
+}
+function randomProducer(){
+ el("producerName").value=rand(["Arjun","Vishnu","Anoop","Meera","Priya","Sandeep","Kiran","Divya"])+" "+rand(["Menon","Nair","Pillai","Varma","Kumar","George","Thomas"]);
+}
+function randomTitle(){el("title").value=rand(movies2026);}
+function randomPlot(){el("plot").value=rand(plots);updateAll();}
+
+function showScreen(id){
+ var s=document.querySelectorAll(".screen"),i;
+ for(i=0;i<s.length;i++)s[i].className="screen"+(s[i].id===id?" active":"");
+ el("navBar").style.display=id==="movieScreen"&&el("result").style.display!=="block"?"block":"none";
+ window.scrollTo(0,0);
+}
+function startCompany(){
+ company=el("companyName").value.trim()||"Moonlax Films";
+ producer=el("producerName").value.trim()||"Producer";
+ hq=el("hq").value;
+ goHome();
+}
+function goHome(){updateHome();showScreen("homeScreen");}
+function confirmGoHome(){if(confirm("Go to Home Menu?"))goHome();}
+function togglePanel(id){
+ var ids=["companyPanel","budgetPanel","moviesPanel"],i;
+ for(i=0;i<ids.length;i++){
+  if(ids[i]===id)el(ids[i]).classList.toggle("hidden");
+  else el(ids[i]).classList.add("hidden");
+ }
+ updateHome();
+}
+function updateHome(){
+ el("homeTitle").textContent=company||"Mollywood Days";
+ el("homeCompany").textContent=company||"Company";
+ el("homeProducer").innerHTML="Producer: <b>"+producer+"</b> • HQ: <b>"+hq+"</b><br>Founded: 1 Jan 2026";
+ el("homeMoney").textContent=fmt(money);
+ el("homeDate").textContent=fmtDate(currentDate);
+ el("homeMovies").textContent=movieCount;
+ el("homeFame").textContent=fame;
+ el("homeProfit").textContent=(totalProfit>=0?"+":"")+fmt(totalProfit);
+ el("homeProfit").className=totalProfit>=0?"good":"bad";
+ el("homeCollection").textContent=fmt(totalCollection);
+ el("homeLast").innerHTML=lastMovie?"Last Movie: <b>"+lastMovie.title+"</b> • "+lastMovie.verdict+" • "+fmt(lastMovie.collection):"No movie released yet.";
+ el("companyDetails").innerHTML=
+  line("🏢 Company",company)+line("👤 Producer",producer)+line("📍 Headquarters",hq+", Kerala")+
+  line("📅 Current Date",fmtDate(currentDate))+line("🎞️ Movies",movieCount)+line("⭐ Fame",fame)+
+  line("🏆 Best Movie",bestMovie?bestMovie.title+" • "+fmt(bestMovie.collection):"None yet");
+ el("budgetDetails").innerHTML=
+  line("💰 Current Balance",fmt(money))+line("🎬 Total Budget Spent",fmt(totalSpent))+
+  line("🎟️ Total Collection",fmt(totalCollection))+line("📈 Total Profit",(totalProfit>=0?"+":"")+fmt(totalProfit))+
+  line("🏦 Total Loan",fmt(totalLoan));
+ el("money").textContent=fmt(money);
+ el("dateLabel").textContent=fmtDate(currentDate);
+}
+function takeLoan(){
+ if(confirm("Take ₹5 Crore loan? Fame -5")){
+  money+=500;totalLoan+=500;fame=Math.max(0,fame-5);updateHome();
+  alert("Loan approved. Balance: "+fmt(money));
+ }
+}
+function newMovie(){
+ showScreen("movieScreen");
+ randomTitle();
+ el("plot").value=rand(plots);
+ fillTeam();
+ fillActors();
+ makeClash();
+ el("result").style.display="none";
+ el("progressWrap").style.display="block";
+ el("movieHead").textContent=company;
+ showPage(0);
+ updateAll();
+}
+
+function buildPages(){
+ pages=[];
+ var list=document.querySelectorAll(".page"),i;
+ for(i=0;i<list.length;i++)pages.push(list[i]);
+ var dots=el("dots");dots.innerHTML="";
+ pages.forEach(function(p,i){
+  var d=document.createElement("div");
+  d.className="dot";d.textContent=i+1;
+  d.onclick=function(){
+   if(i>2&&selectedActors().length<3){alert("Select minimum 3 actors first.");showPage(2);return;}
+   showPage(i);
+  };
+  dots.appendChild(d);
+ });
+}
+function showPage(n){
+ currentPage=Math.max(0,Math.min(pages.length-1,n));
+ var i;
+ for(i=0;i<pages.length;i++)pages[i].className="card page"+(i===currentPage?" active":"");
+ el("stepText").textContent="Step "+(currentPage+1)+" of "+pages.length+" • "+pages[currentPage].getAttribute("data-title");
+ el("progressBar").style.width=((currentPage+1)/pages.length*100)+"%";
+ var dots=el("dots").children;
+ for(i=0;i<dots.length;i++)dots[i].className="dot"+(i===currentPage?" active":i<currentPage?" done":"");
+ el("prevBtn").disabled=currentPage===0;
+ el("nextBtn").textContent=currentPage===pages.length-1?"🎥 Release Movie":"Next ➡";
+ el("navBar").style.display="block";
+ if(currentPage===5)makeClash();
+ updateAll();
+ window.scrollTo(0,0);
+}
+function nextPage(){
+ if(currentPage===0&&el("title").value.trim().length<2){alert("Enter movie title first.");return;}
+ if(currentPage===2&&selectedActors().length<3){alert("Select minimum 3 actors.");return;}
+ if(currentPage===pages.length-1){releaseMovie();return;}
+ showPage(currentPage+1);
+}
+function prevPage(){if(currentPage>0)showPage(currentPage-1);}
+
+function fillGenres(){
+ var html="",k;
+ for(k in genres)html+='<option value="'+k+'">'+genres[k].icon+" "+genres[k].name+"</option>";
+ el("mainGenre").innerHTML=html;
+ el("subGenre1").innerHTML='<option value="">— No Sub Genre —</option>'+html;
+ el("subGenre2").innerHTML='<option value="">— No Sub Genre —</option>'+html;
+ el("mainGenre").value="mass";el("subGenre1").value="comedy";el("subGenre2").value="family";
+}
+function genreKeys(){
+ var keys=[el("mainGenre").value],s1=el("subGenre1").value,s2=el("subGenre2").value;
+ if(s1&&keys.indexOf(s1)<0)keys.push(s1);
+ if(s2&&keys.indexOf(s2)<0)keys.push(s2);
+ return keys;
+}
+function personCost(name,type){
+ var star=["Mohanlal","Mammootty","Prithviraj Sukumaran","Fahadh Faasil","Dulquer Salmaan","Manju Warrier"].indexOf(name)>=0;
+ var base=star?420:type==="actor"?150:type==="director"?130:type==="writer"?70:55;
+ return Math.round(base*(scale()/16)*(0.8+Math.random()*0.7));
+}
+function fillSelect(id,list,type){
+ var shuffled=shuffle(list).slice(0,6),html="",i;
+ for(i=0;i<shuffled.length;i++){
+  var cost=personCost(shuffled[i],type);
+  html+='<option value="'+shuffled[i]+'|'+cost+'">'+shuffled[i]+" • "+fmt(cost)+"</option>";
+ }
+ el(id).innerHTML=html;
+}
+function fillTeam(){
+ fillSelect("writer",writers,"writer");
+ fillSelect("director",directors,"director");
+ fillSelect("camera",cameras,"camera");
+}
+function selectedPerson(id){
+ var parts=el(id).value.split("|");
+ return{name:parts[0],cost:parseInt(parts[1],10)||0};
+}
+function fillActors(){
+ var list=shuffle(actorsList).slice(0,10),html="",i;
+ for(i=0;i<list.length;i++){
+  var cost=personCost(list[i],"actor");
+  html+='<label class="check"><input type="checkbox" class="actorCheck" value="'+list[i]+'|'+cost+'" '+(i<3?"checked":"")+' onchange="actorChanged(this)"> ⭐ '+list[i]+" • "+fmt(cost)+"</label>";
+ }
+ el("actors").innerHTML=html;
+ updateAll();
+}
+function selectedActors(){
+ var checks=document.querySelectorAll(".actorCheck"),out=[],i;
+ for(i=0;i<checks.length;i++){
+  if(checks[i].checked){
+   var p=checks[i].value.split("|");
+   out.push({name:p[0],cost:parseInt(p[1],10)||0});
+  }
+ }
+ return out;
+}
+function actorChanged(box){
+ if(selectedActors().length>5){box.checked=false;alert("Maximum 5 actors only!");}
+ updateAll();
+}
+function fillLocations(){
+ var html="",i;
+ for(i=0;i<locations.length;i++)html+='<option value="'+i+'">'+locations[i].icon+" "+locations[i].name+" • "+fmt(locations[i].cost)+"</option>";
+ el("location").innerHTML=html;
+}
+function fillAds(){
+ var html="",i;
+ for(i=0;i<adList.length;i++){
+  html+='<label class="check"><input type="checkbox" class="adCheck" value="'+i+'" '+
+   (adList[i].id==="poster"||adList[i].id==="reels"?"checked":"")+' onchange="updateAll()"> '+
+   adList[i].name+" • Buzz +"+adList[i].buzz+" • "+fmt(adList[i].cost)+"</label>";
+ }
+ el("ads").innerHTML=html;
+}
+function selectedAds(){
+ var checks=document.querySelectorAll(".adCheck"),out=[],i;
+ for(i=0;i<checks.length;i++)if(checks[i].checked)out.push(adList[parseInt(checks[i].value,10)]);
+ return out;
+}
+function fillWindows(){
+ var html="",i;
+ for(i=0;i<windows.length;i++)html+='<option value="'+i+'">'+windows[i].name+" • Bonus +"+windows[i].bonus+"</option>";
+ el("releaseWindow").innerHTML=html;
+}
+function readyDate(){
+ return addDays(currentDate,parseInt(el("preDays").value,10)+parseInt(el("shootDays").value,10)+30);
+}
+function releaseDate(){
+ var win=windows[parseInt(el("releaseWindow").value,10)],ready=readyDate(),d;
+ if(win.month<0){
+  d=new Date(ready);
+  while(d.getDay()!==5)d.setDate(d.getDate()+1);
+  return d;
+ }
+ d=new Date(ready.getFullYear(),win.month,win.day);
+ if(d<ready)d=new Date(ready.getFullYear()+1,win.month,win.day);
+ return d;
+}
+function makeClash(){
+ var win=windows[parseInt(el("releaseWindow").value||0,10)];
+ var count=win.bonus>=24?3:2,i;
+ clash=[];
+ for(i=0;i<count;i++){
+  clash.push({
+   title:rand(movies2026),
+   actor:rand(actorsList)+", "+rand(actorsList)+", "+rand(actorsList),
+   director:rand(directors),
+   genre:rand(Object.keys(genres)),
+   buzz:Math.round(40+Math.random()*70+win.bonus*.6),
+   budget:Math.round(300+Math.random()*900)
+  });
+ }
+ var html="";
+ clash.forEach(function(m){
+  html+='<div class="box" style="margin:8px 0"><b>'+genres[m.genre].icon+" "+m.title+' (2026)</b><p>⭐ '+m.actor+
+   "<br>🎬 "+m.director+"<br>Budget "+fmt(m.budget)+" • Buzz "+m.buzz+"</p></div>";
+ });
+ el("clashList").innerHTML=html;
+}
+function plotScore(){
+ var text=el("plot").value.trim();if(!text)return 0;
+ var words=text.split(/\s+/).length,score=Math.min(45,words*1.1),lower=text.toLowerCase();
+ var keys=["twist","climax","family","love","revenge","secret","village","mother","sister","brother","murder","ghost","treasure","dream","comedy","emotional","police","gang","monsoon","virus","destroyed","survival","flood","apocalypse"];
+ keys.forEach(function(k){if(lower.indexOf(k)>=0)score+=4;});
+ if(words>70)score+=10;
+ return Math.min(100,Math.round(score));
+}
+function budgetParts(){
+ var actors=selectedActors(),actorCost=0,i;
+ for(i=0;i<actors.length;i++)actorCost+=actors[i].cost;
+ var team=selectedPerson("writer").cost+selectedPerson("director").cost+selectedPerson("camera").cost+actorCost;
+ var keys=genreKeys(),prodFactor=0,weights=[.6,.25,.15],totalW=0;
+ for(i=0;i<keys.length;i++){prodFactor+=genres[keys[i]].prod*weights[i];totalW+=weights[i];}
+ prodFactor=prodFactor/totalW;
+ var production=Math.round(Math.max(team*.75,money*.15)*parseFloat(el("prodScale").value)*prodFactor);
+ var loc=locations[parseInt(el("location").value,10)];
+ var shooting=Math.round(parseInt(el("shootDays").value,10)*1.6)+Math.round(parseInt(el("preDays").value,10)*.6);
+ var ads=selectedAds(),adCost=0,adBuzz=0;
+ for(i=0;i<ads.length;i++){adCost+=ads[i].cost;adBuzz+=ads[i].buzz;}
+ return{actors:actors,actorCost:actorCost,team:team,production:production,location:loc,
+  locationCost:loc.cost+shooting,ads:ads,adCost:adCost,adBuzz:adBuzz,
+  total:team+production+loc.cost+shooting+adCost};
+}
+function updateAll(){
+ if(!el("mainGenre").value)return;
+ if(!el("location").value)return;
+ if(!el("releaseWindow").value)return;
+ if(!el("writer").value)return;
+ var keys=genreKeys(),badges="",i;
+ for(i=0;i<keys.length;i++)badges+='<span class="badge">'+(i===0?"MAIN ":"SUB ")+genres[keys[i]].icon+" "+genres[keys[i]].name+"</span>";
+ el("genreInfo").innerHTML=badges;
+ el("plotInfo").innerHTML="Plot Score: <b>"+plotScore()+"/100</b>";
+ var b=budgetParts();
+ el("actorInfo").innerHTML="Selected: <b>"+b.actors.length+" / 5 actors</b> "+
+  (b.actors.length<3?'<span class="bad">Select '+(3-b.actors.length)+' more</span>':'<span class="good">✅ Ready</span>')+
+  "<br>Actors Salary: <b>"+fmt(b.actorCost)+"</b>";
+ el("scheduleInfo").innerHTML="📅 Start: <b>"+fmtDate(currentDate)+"</b><br>Movie Ready: <b>"+fmtDate(readyDate())+"</b>";
+ el("adInfo").innerHTML="Selected Ads: <b>"+b.ads.length+"</b> • Cost <b>"+fmt(b.adCost)+"</b> • Buzz <b>+"+b.adBuzz+"</b>";
+ var win=windows[parseInt(el("releaseWindow").value,10)];
+ el("releaseInfo").innerHTML="🗓️ Release: <b>"+fmtDate(releaseDate())+"</b> • "+win.name+" • Bonus +"+win.bonus;
+ el("money").textContent=fmt(money);
+ el("dateLabel").textContent=fmtDate(currentDate);
+ el("summary").innerHTML=
+  line("🎞️ Movie",el("title").value)+
+  line("🎭 Genres",keys.map(function(k){return genres[k].name;}).join(" + "))+
+  line("🔞 Certificate",el("cert").value)+
+  line("✍️ Writer",selectedPerson("writer").name)+
+  line("🎬 Director",selectedPerson("director").name)+
+  line("⭐ Actors",b.actors.map(function(a){return a.name;}).join(", "))+
+  line("📍 Location",b.location.name)+
+  line("📝 Pre-Production",el("preDays").value+" days")+
+  line("🎥 Shooting",el("shootDays").value+" days")+
+  line("📢 Advertising",fmt(b.adCost)+" • Buzz +"+b.adBuzz)+
+  line("🗓️ Release",fmtDate(releaseDate()))+
+  line("💰 Team Salary",fmt(b.team))+
+  line("🏗️ Production",fmt(b.production))+
+  line("📍 Location + Shooting",fmt(b.locationCost))+
+  line("🧾 Total Budget",fmt(b.total))+
+  line("💰 Money After",fmt(money-b.total));
+ el("warn").textContent=b.total>money?"⚠️ Budget is more than your money!":"";
+}
+function releaseMovie(){
+ var b=budgetParts();
+ if(b.actors.length<3){alert("Select minimum 3 actors");showPage(2);return;}
+ if(b.total>money){alert("Not enough money! Budget "+fmt(b.total)+", you have "+fmt(money));return;}
+ var title=el("title").value.trim()||rand(movies2026);
+ var keys=genreKeys(),win=windows[parseInt(el("releaseWindow").value,10)];
+ var relDate=releaseDate();
+ money-=b.total;
+
+ var buzz=45+plotScore()*.35+b.adBuzz+b.location.bonus+win.bonus,i;
+ if(win.best)for(i=0;i<keys.length;i++)if(win.best.indexOf(keys[i])>=0)buzz+=8;
+ if(b.location.best)for(i=0;i<keys.length;i++)if(b.location.best.indexOf(keys[i])>=0)buzz+=10;
+ if(el("cert").value==="U")buzz+=8;
+ if(el("cert").value==="A")buzz-=5;
+ buzz+=Math.random()*55-20;
+
+ var rival=0;
+ clash.forEach(function(m){rival+=m.buzz;});
+ var screen=Math.max(15,Math.min(75,Math.round(buzz/(buzz+rival)*100)));
+ buzz-=Math.round(rival/10);
+
+ var mult=buzz<40?.3+Math.random()*.6:buzz<60?.8+Math.random():buzz<80?1.6+Math.random()*1.7:
+  buzz<105?3+Math.random()*2.6:buzz<130?5.5+Math.random()*4:10+Math.random()*8;
+ mult*=genres[keys[0]].base;
+ mult*=.65+screen/100;
+
+ var collection=Math.round(b.total*mult);
+ var share=Math.round(collection*.5);
+ var profit=share-b.total;
+ var roi=share/b.total;
+ var verdict=collection>=10000&&roi>=4?["👑 INDUSTRY HIT","#9a6a00",120]:
+  roi>=4.5?["🏆 ATBB","#9a6a00",80]:roi>=3?["💥 BLOCKBUSTER","#b51d10",55]:
+  roi>=2.1?["🔥 SUPER HIT","#d35400",35]:roi>=1.45?["✅ HIT","green",22]:
+  roi>=.95?["😐 AVERAGE","#1565c0",8]:roi>=.55?["📉 FLOP","#e65100",-5]:["💀 DISASTER","#b51d10",-15];
+
+ clash.forEach(function(m){m.collection=Math.round(m.budget*(.5+m.buzz/50+Math.random()));});
+ var won=true;
+ clash.forEach(function(m){if(collection<m.collection)won=false;});
+
+ money+=share;fame=Math.max(0,fame+verdict[2]+(won?10:0));movieCount++;
+ totalSpent+=b.total;totalCollection+=collection;totalProfit+=profit;
+ lastMovie={title:title,verdict:verdict[0],collection:collection};
+ if(!bestMovie||collection>bestMovie.collection)bestMovie=lastMovie;
+ currentDate=addDays(relDate,30);
+
+ for(i=0;i<pages.length;i++)pages[i].className="card page";
+ el("progressWrap").style.display="none";
+ el("navBar").style.display="none";
+ el("result").style.display="block";
+ el("poster").textContent=genres[keys[0]].icon;
+ el("resultTitle").textContent=title;
+ el("review").innerHTML=(won?"🏆 Your movie won the clash!":"⚔️ Clash movie dominated screens!")+
+  "<br><small>"+company+" • ⭐ "+b.actors.map(function(a){return a.name;}).join(", ")+
+  "<br>🎬 "+selectedPerson("director").name+" • 📍 "+b.location.name+" • "+win.name+"</small>";
+ var badges="";
+ for(i=0;i<keys.length;i++)badges+='<span class="badge">'+genres[keys[i]].icon+" "+genres[keys[i]].name+"</span>";
+ el("resultGenres").innerHTML=badges;
+ el("resultCert").textContent=el("cert").value;
+ el("verdict").textContent=verdict[0];
+ el("verdict").style.color=verdict[1];
+ el("resultStats").innerHTML=
+  stat("Release Date",fmtDate(relDate))+stat("Release Window",win.name)+
+  stat("Screen Share",screen+"%")+stat("Clash",won?"🏆 Won":"⚔️ Lost")+
+  stat("Budget",fmt(b.total))+stat("Collection",fmt(collection))+
+  stat("Producer Share",fmt(share))+stat("Profit / Loss",(profit>=0?"+":"")+fmt(profit))+
+  stat("Opening Day",fmt(collection*.18))+stat("Money Now",fmt(money));
+
+ var clashHTML='<div class="box" style="margin:8px 0;text-align:left"><b>🎬 YOUR MOVIE: '+title+"</b><p>Collection <b>"+fmt(collection)+"</b></p></div>";
+ clash.forEach(function(m){
+  clashHTML+='<div class="box" style="margin:8px 0;text-align:left"><b>'+genres[m.genre].icon+" "+m.title+
+   "</b><p>⭐ "+m.actor+"<br>Budget "+fmt(m.budget)+" • Collection <b>"+fmt(m.collection)+"</b></p></div>";
+ });
+ el("clashResult").innerHTML=clashHTML;
+
+ if(movieCount===1)el("history").innerHTML="";
+ el("history").innerHTML='<div class="box" style="margin:8px 0"><b>'+genres[keys[0]].icon+" "+title+
+  "</b> — <b style='color:"+verdict[1]+"'>"+verdict[0]+"</b><p>"+fmtDate(relDate)+" • "+win.name+
+  "<br>Budget "+fmt(b.total)+" • Collection "+fmt(collection)+" • "+(profit>=0?"+":"")+fmt(profit)+"</p></div>"+
+  el("history").innerHTML;
+
+ updateAll();
+ window.scrollTo(0,0);
+}
+
+/* INIT */
+buildPages();
+fillGenres();
+fillLocations();
+fillAds();
+fillWindows();
+fillTeam();
+fillActors();
+randomTitle();
+el("plot").value=rand(plots);
+makeClash();
+updateAll();
+showScreen("startScreen");
+</script>
+</body>
+</html>
